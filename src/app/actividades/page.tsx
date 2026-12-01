@@ -1,5 +1,7 @@
 
 import { getPrisma } from "@/lib/prisma";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 export default async function ActividadesPage() {
   const prisma = getPrisma();
@@ -26,7 +28,9 @@ export default async function ActividadesPage() {
         <h1 className="text-3xl font-bold">
           Actividades y sesiones
         </h1>
-
+            <Button asChild>
+              <Link href="/actividades/nueva">Nueva actividad</Link>
+            </Button>
         <p className="text-gray-600">
           Consulta los centros y sus espacios activos para
           planificar futuras actividades.

@@ -149,3 +149,43 @@ Se han realizado comprobaciones manuales de la página `src/app/actividades/page
 Las pruebas se han realizado en el entorno local. Las comprobaciones pendientes deberán realizarse con datos de prueba adecuados, sin eliminar registros existentes ni modificar datos compartidos. Los errores de conexión con la base de datos deben identificarse como errores y no confundirse con una lista vacía.
 
 Esta página sirve para consultar los centros y sus espacios activos como apoyo a la planificación. No implementa todavía la creación de actividades, la programación de sesiones ni la confirmación de reservas.
+
+## C-06 Desarrollo: creación de actividades
+
+**Qué hace:** crea una Actividad (nombre y descripción opcional) desde la app. Se crea activa y sin sesiones.
+
+**Cómo usarla:** en `/actividades`, pulsar «Nueva actividad» (`/actividades/nueva`), rellenar el nombre (1–80 caracteres) y, si se quiere, la descripción (hasta 500), y enviar. Si es válido, vuelve a `/actividades?resultado=creado`. Si no, vuelve al formulario con `?error=datos` o `?error=guardado`.
+
+**Archivos:**
+- [page.tsx del listado](../src/app/actividades/page.tsx): botón de acceso y aviso de resultado.
+- [nueva/page.tsx](../src/app/actividades/nueva/page.tsx): pantalla del alta y mensajes de error fijos.
+- [nueva/formulario.tsx](../src/app/actividades/nueva/formulario.tsx): campos shadcn conectados a la action.
+- [actions.ts](../src/app/actividades/actions.ts): `crearActividad`; valida, escribe, revalida y navega.
+- [mutations/actividades.ts](../src/lib/mutations/actividades.ts): `insertarActividad`, que hace el `create` con los campos permitidos.
+
+**Reglas:** un único texto por campo (se rechazan archivos y repetidos); `trim`; nombre de 1 a 80 y descripción de hasta 500; descripción vacía → `null`. Se permiten nombres repetidos porque `Actividad.nombre` no es único. `id`, `activo` y las fechas los fijan los defaults; el navegador no puede enviarlos. El HTML (`required`, `maxLength`) es una ayuda y la validación real está en el servidor.
+
+**Decisiones:** Server Action conectada con `<form action>`. El resultado se comunica con `redirect` y códigos fijos. `revalidatePath("/actividades")` se llama tras guardar y `redirect` queda fuera del `try/catch`. El formulario es componente servidor y la escritura va en `lib/mutations` con el `getPrisma` existente.
+
+**Integración:** el listado conserva sus consultas y filtros. Otro equipo puede reutilizar el patrón de validación de `FormData` y de códigos de error.
+
+**Límites:** no hay login ni permisos. Antes de exponer la operación hay que verificar identidad y permisos de gestión en servidor. No se crean sesiones ni se asignan espacios, y no se evitan envíos repetidos.
+
+Refs #35
+
+## Pruebas
+| Caso | Esperado | Observado |
+|---|---|---|
+| Nombre válido con espacios exteriores | Se guarda recortado y sigue tras recargar | |
+| Descripción vacía | Se guarda `null` | |
+| Nombre vacío / solo espacios | Rechazo, sin alta (`error=datos`) | |
+| Nombre de 81 caracteres | Rechazo, sin alta | |
+| Descripción de 501 caracteres | Rechazo, sin alta | |
+| Campo repetido o archivo (FormData aislado) | Rechazo, sin alta | |
+| Nombre repetido | Permitido, dos filas | |
+| Fallo de escritura | `error=guardado`, sin confirmación de éxito | |
+| Botón «Nueva actividad» en /actividades | Lleva a /actividades/nueva | |
+| Filtros y actividades sin sesiones | Siguen funcionando | |
+
+Resultado de `pnpm run check`:
+Casos pendientes y limitaciones:
