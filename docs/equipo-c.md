@@ -214,3 +214,62 @@ La comprobación visual de la página `/actividades` fue satisfactoria.
 El filtro se gestiona desde el servidor mediante el parámetro GET `situacion`.
 La consulta utiliza Prisma para filtrar las actividades por el campo `activo`.
 No se modifica la estructura de la base de datos ni los datos de prueba.
+
+## 7. Creación de actividades
+
+### 7.1. Acceso al formulario
+
+Se ha añadido un botón **«Nueva actividad»** en la página `/actividades` para facilitar el acceso al formulario de creación.
+
+Al pulsarlo, el usuario es redirigido a `/actividades/nueva`, donde puede introducir los datos de la nueva actividad.
+
+### 7.2. Campos del formulario
+
+El formulario contiene los siguientes campos:
+
+| Campo       | Obligatorio | Restricciones         |
+| ----------- | ----------- | --------------------- |
+| Nombre      | Sí          | Máximo 80 caracteres  |
+| Descripción | No          | Máximo 500 caracteres |
+
+### 7.3. Validaciones
+
+La creación de actividades incorpora validaciones tanto en el cliente como en el servidor:
+
+- El nombre es obligatorio.
+- El nombre admite un máximo de 80 caracteres.
+- La descripción es opcional.
+- La descripción admite un máximo de 500 caracteres.
+
+La validación del servidor permite evitar que se guarden datos incorrectos aunque se intente enviar una petición que no respete las restricciones del formulario.
+
+### 7.4. Comportamiento de la creación
+
+- Las actividades nuevas se crean activas.
+- Las actividades nuevas no tienen sesiones asociadas inicialmente.
+- Se permiten nombres repetidos.
+- Si los datos no son válidos, se muestra un mensaje indicando el problema.
+- Si ocurre un error durante el guardado, se informa al usuario y se permite volver a intentarlo.
+
+### 7.5. Archivos relacionados
+
+- `src/app/actividades/page.tsx`: listado de actividades y botón de acceso al formulario.
+- `src/app/actividades/nueva/page.tsx`: página de creación de actividades.
+- `src/app/actividades/nueva/formulario.tsx`: formulario de creación.
+- `src/app/actividades/actions.ts`: acción de servidor encargada de crear la actividad.
+
+## 8. Pruebas C-06: Creación de actividades
+
+### Resultados esperados
+
+- Mostrar el botón «Nueva actividad» en la página `/actividades`.
+- Acceder al formulario desde dicho botón.
+- Crear correctamente una actividad con datos válidos.
+- Impedir la creación cuando el nombre está vacío.
+- Rechazar nombres que superen los 80 caracteres.
+- Aceptar nombres de exactamente 80 caracteres.
+- Rechazar descripciones que superen los 500 caracteres.
+- Aceptar descripciones de exactamente 500 caracteres.
+- Permitir crear actividades sin descripción.
+- Mostrar mensajes de error cuando se produzca un problema de validación o guardado.
+- Crear las nuevas actividades con estado activo y sin sesiones asociadas.

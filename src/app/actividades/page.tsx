@@ -17,6 +17,9 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+
 const formatFechaHora = new Intl.DateTimeFormat("es-ES", {
   dateStyle: "medium",
   timeStyle: "short",
@@ -78,18 +81,24 @@ export default async function ActividadesPage({
 
   return (
     <main className="mx-auto max-w-5xl space-y-10 p-6">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-bold">Actividades y sesiones</h1>
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-2">
+          <h1 className="text-3xl font-bold">Actividades y sesiones</h1>
 
-        <p className="text-muted-foreground">
-          Consulta las actividades registradas y las sesiones organizadas para
-          cada una.
-        </p>
+          <p className="text-muted-foreground">
+            Consulta las actividades registradas y las sesiones organizadas para
+            cada una.
+          </p>
 
-        <p className="text-sm text-muted-foreground">
-          Las sesiones canceladas se muestran para conservar su información
-          histórica. No representan ocupación confirmada.
-        </p>
+          <p className="text-sm text-muted-foreground">
+            Las sesiones canceladas se muestran para conservar su información
+            histórica. No representan ocupación confirmada.
+          </p>
+        </div>
+
+        <Button asChild>
+          <Link href="/actividades/nueva">Nueva actividad</Link>
+        </Button>
       </header>
 
       <section className="space-y-4">
