@@ -4,6 +4,8 @@ import { connection } from "next/server";
 import { EstadoReserva } from "@/generated/prisma/client";
 import { obtenerReservas, type ReservaListada } from "@/lib/data/reservas";
 import { getPrisma } from "@/lib/prisma";
+import { Button } from "@/components/ui/button";
+import { ESTADOS_VISIBLES, formatearDiaCorto, formatearHora } from "@/app/reservas/formato";
 
 // Fechas siempre en hora de Madrid, sin depender de la zona del servidor.
 const formatoFecha = new Intl.DateTimeFormat("es-ES", {
@@ -18,13 +20,6 @@ const formatoFecha = new Intl.DateTimeFormat("es-ES", {
 function formatearFecha(fecha: Date | null) {
   return fecha ? formatoFecha.format(fecha) : "—";
 }
-
-const ESTADOS_VISIBLES: Record<EstadoReserva, { texto: string; clases: string }> = {
-  PENDIENTE: { texto: "Pendiente", clases: "border-amber-200 bg-amber-100 text-amber-800" },
-  CONFIRMADA: { texto: "Confirmada", clases: "border-green-200 bg-green-100 text-green-800" },
-  RECHAZADA: { texto: "Rechazada", clases: "border-red-200 bg-red-100 text-red-800" },
-  CANCELADA: { texto: "Cancelada", clases: "border-gray-200 bg-gray-100 text-gray-600" },
-};
 
 type ReservasPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -254,6 +249,7 @@ export default async function ReservasPage({ searchParams }: ReservasPageProps) 
             </label>
 
             <select
+              key={valorSelect}
               id="estado"
               name="estado"
               defaultValue={valorSelect}
@@ -274,12 +270,12 @@ export default async function ReservasPage({ searchParams }: ReservasPageProps) 
             Filtrar
           </button>
 
-          <a
+          <Link
             href="/reservas"
             className="rounded-lg border px-5 py-2.5 text-center font-medium hover:bg-gray-50"
           >
             Quitar filtro
-          </a>
+          </Link>
         </form>
 
         {filtro.tipo === "invalido" ? (
@@ -290,9 +286,9 @@ export default async function ReservasPage({ searchParams }: ReservasPageProps) 
           >
             El filtro no es válido. Elige un único estado de la lista (Todos, Pendiente,
             Confirmada, Rechazada o Cancelada).{" "}
-            <a href="/reservas" className="font-medium underline">
+            <Link href="/reservas" className="font-medium underline">
               Quitar filtro
-            </a>
+            </Link>
           </div>
         ) : (
           <>
@@ -317,9 +313,9 @@ export default async function ReservasPage({ searchParams }: ReservasPageProps) 
 
                     <p className="mt-2 text-sm text-gray-600">
                       No hay reservas en estado {ESTADOS_VISIBLES[filtro.estado].texto.toLowerCase()}.{" "}
-                      <a href="/reservas" className="font-medium underline">
+                      <Link href="/reservas" className="font-medium underline">
                         Quitar filtro
-                      </a>
+                      </Link>
                     </p>
                   </>
                 ) : (
@@ -338,12 +334,13 @@ export default async function ReservasPage({ searchParams }: ReservasPageProps) 
                   <thead className="bg-gray-50">
                     <tr>
                       <th className="border-b px-4 py-3 font-medium text-gray-700">Solicitante</th>
-                      <th className="border-b px-4 py-3 font-medium text-gray-700">Espacio</th>
                       <th className="border-b px-4 py-3 font-medium text-gray-700">Centro</th>
-                      <th className="border-b px-4 py-3 font-medium text-gray-700">Inicio</th>
-                      <th className="border-b px-4 py-3 font-medium text-gray-700">Fin</th>
+                      <th className="border-b px-4 py-3 font-medium text-gray-700">Espacio</th>
+                      <th className="border-b px-4 py-3 font-medium text-gray-700">Fecha</th>
+                      <th className="border-b px-4 py-3 font-medium text-gray-700">Franja</th>
                       <th className="border-b px-4 py-3 font-medium text-gray-700">Estado</th>
                       <th className="border-b px-4 py-3 font-medium text-gray-700">Resolución</th>
+                      <th className="border-b px-4 py-3 text-right font-medium text-gray-700">Acciones</th>
                     </tr>
                   </thead>
 
@@ -358,10 +355,10 @@ export default async function ReservasPage({ searchParams }: ReservasPageProps) 
                           className={esNueva ? "bg-green-50" : "hover:bg-gray-50"}
                         >
                           <td className="px-4 py-3">{reserva.solicitante.nombre}</td>
-                          <td className="px-4 py-3">{reserva.espacio.nombre}</td>
                           <td className="px-4 py-3">{reserva.espacio.centro.nombre}</td>
-                          <td className="px-4 py-3">{formatearFecha(reserva.inicio)}</td>
-                          <td className="px-4 py-3">{formatearFecha(reserva.fin)}</td>
+                          <td className="px-4 py-3">{reserva.espacio.nombre}</td>
+                          <td className="px-4 py-3">{formatearDiaCorto(reserva.inicio)}</td>
+                          <td className="px-4 py-3 whitespace-nowrap">{formatearHora(reserva.inicio)} – {formatearHora(reserva.fin)}</td>
                           <td className="px-4 py-3">
                             <span
                               className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${estado.clases}`}
@@ -387,6 +384,16 @@ export default async function ReservasPage({ searchParams }: ReservasPageProps) 
                             ) : (
                               <p className="text-gray-600">Sin datos de resolución</p>
                             )}
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            <Button asChild variant="outline" size="sm">
+                              <Link
+                                href={`/reservas/${reserva.id}`}
+                                aria-label={`Ver solicitud de ${reserva.solicitante.nombre} del ${formatearDiaCorto(reserva.inicio)}`}
+                              >
+                                Ver solicitud
+                              </Link>
+                            </Button>
                           </td>
                         </tr>
                       );

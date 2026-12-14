@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import type { OpcionesSolicitud } from "@/lib/data/reservas";
 import { crearSolicitud } from "../actions";
+import Link from "next/link";
 
 type Props = OpcionesSolicitud;
 
@@ -174,7 +175,7 @@ export default function FormularioSolicitud({ usuarios, espacios }: Props) {
         </Button>
 
         <Button asChild variant="outline" size="lg">
-          <a href="/reservas">Cancelar</a>
+          <Link href="/reservas">Cancelar</Link>
         </Button>
       </div>
     </form>
