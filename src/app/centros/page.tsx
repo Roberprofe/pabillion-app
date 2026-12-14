@@ -36,7 +36,7 @@ type Props = {
 };
 
 const resultados: Record<string, string> = {
-  creado: "Centro correctaente creado",
+  creado: "Centro correctamente creado",
 };
 
 export default async function CentrosPage({ searchParams }: Props) {
