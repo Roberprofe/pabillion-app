@@ -27,8 +27,7 @@ export async function insertarEspacio(
     throw new CentroInexistenteError("El centro no existe");
   }
 
-  // Falta una manera de encontrar si existe un espacio dentro de un centro
-  const existe = await getPrisma().centro.findUnique({
+  const existe = await getPrisma().espacio.findFirst({
     where: {
       AND: [{ nombre: nombreEspacio }, { centroId: centro.id }],
     },

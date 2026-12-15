@@ -133,6 +133,13 @@ export default async function CentrosPage({ searchParams }: Props) {
           {centros.map((centro) => (
             <section key={centro.id}>
               <h2 className="font-bold">{centro.nombre}</h2>
+              <Button
+                asChild
+                variant="outline"
+                className="text-lime-600 hover:text-lime-600 border-lime-600"
+              >
+                <Link href={`/centros/${centro.id}`}>{centro.nombre}</Link>
+              </Button>
               {centro.espacios.length === 0 ? (
                 <h2>Este centro no tiene espacios</h2>
               ) : (

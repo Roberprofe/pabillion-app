@@ -16,3 +16,17 @@ export async function obtenerCentrosConEspacios() {
     },
   });
 }
+
+export async function obtenerCentroPorId(id: string) {
+  return getPrisma().centro.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      nombre: true,
+      espacios: {
+        orderBy: { nombre: "asc" },
+        select: { id: true, nombre: true, activo: true },
+      },
+    },
+  });
+}
