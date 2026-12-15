@@ -8,10 +8,13 @@ type Props = {
   centroId: string;
 };
 
-export default function FormularioCreacionEspacio({centroNombre, centroId}: Props) {
+export default function FormularioCreacionEspacio({
+  centroNombre,
+  centroId,
+}: Props) {
   return (
     /*no convierte el identificador en un secreto ni impide que un usuario manipule una petición. Crea una nueva función con el id vinculado*/
-    <form action={crearEspacio.bind(null, centroId)} className="space-y-6"> 
+    <form action={crearEspacio.bind(null, centroId)} className="space-y-6">
       <div className="grid w-full items-center gap-1.5">
         <Label htmlFor="nombre">Nombre del espacio</Label>
         <Input
@@ -24,6 +27,9 @@ export default function FormularioCreacionEspacio({centroNombre, centroId}: Prop
         />
         <p hidden>Centro: {centroNombre}</p>
       </div>
+      <Button type="submit" variant="default">
+        Crear espacio
+      </Button>
     </form>
   );
 }

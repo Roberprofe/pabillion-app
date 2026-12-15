@@ -10,7 +10,7 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
-import Link from 'next/link';
+import Link from "next/link";
 
 const errores: Record<string, string> = {
   datos: "El centro ha de contener entre 0 y 80 caracteres",
@@ -44,17 +44,17 @@ export default async function NuevoEspacioPage({
           <CardTitle className="text-2xl font-semibold tracking-tight">
             Añadir un espacio
           </CardTitle>
-          <CardDescription>
-            Añade un espacio a {centro.nombre}.
-          </CardDescription>
+          <CardDescription>Añade un espacio a {centro.nombre}.</CardDescription>
         </CardHeader>
 
         <CardContent className="space-y-6 pt-2">
-          <FormularioCreacionEspacio centroId={centro.id} centroNombre={centro.nombre} />
+          <FormularioCreacionEspacio
+            centroId={centro.id}
+            centroNombre={centro.nombre}
+          />
           <section className="flex flex-row items-center gap-3">
-            <Button variant="default">Crear espacio</Button>
             <Button variant="outline" className="border-red-600 text-red-600">
-                <Link href={`/centros/${centroId}`}>Cerrar</Link>
+              <Link href={`/centros/${centroId}`}>Cerrar</Link>
             </Button>
           </section>
         </CardContent>
