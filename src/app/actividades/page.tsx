@@ -3,6 +3,8 @@ import {
   type SituacionActividad,
 } from "@/lib/data/actividades";
 import { ActivityCard } from "@/components/actividades/activity-card";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 type Props = {
   searchParams: Promise<{
@@ -29,13 +31,18 @@ export default async function ActividadesPage({ searchParams }: Props) {
 
   return (
     <main className="mx-auto space-y-8 px-4 py-10 sm:px-6 lg:px-8">
-      <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">Actividades</h1>
-        <p className="text-muted-foreground">
-          {" "}
-          Consulta las actividades disponibles en nuestros centros.
-        </p>
-      </div>
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-2">
+          <h1 className="text-3xl font-bold tracking-tight">Actividades</h1>
+          <p className="text-muted-foreground">
+            {" "}
+            Consulta las actividades disponibles en nuestros centros.
+          </p>
+        </div>
+        <Button asChild>
+          <Link href="/actividades/nueva">Nueva actividad</Link>
+        </Button>
+      </header>
 
       <form
         action="/actividades"
