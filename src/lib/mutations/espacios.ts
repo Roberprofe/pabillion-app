@@ -1,0 +1,48 @@
+import "server-only";
+
+import { getPrisma } from "@/lib/prisma";
+import { Prisma } from "@/generated/prisma/client";
+
+export class CentroInexistenteError extends Error {}
+
+export class EspacioDuplicadoError extends Error {}
+
+export function conflictoUnicidad(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === "P2002"
+  );
+}
+
+export async function insertarEspacio(
+  centroId: string,
+  nombreEspacio: string,
+) {
+  const centro = await getPrisma().centro.findUnique({
+    where: { id: centroId },
+  });
+
+  if (centro === null) {
+    throw new CentroInexistenteError("El centro no existe");
+  }
+
+  const existe = await getPrisma().espacio.findFirst({
+    where: {
+      AND: [{ nombre: nombreEspacio }, { centroId: centro.id }],
+    },
+    select: { id: true },
+  });
+
+  if (existe) {
+    throw new EspacioDuplicadoError(
+      "Ya existe un espacio con ese nombre en este centro",
+    );
+  }
+  return getPrisma().espacio.create({
+    data: {
+      nombre: nombreEspacio,
+      centroId: centro.id,
+    },
+    select: { id: true },
+  });
+}

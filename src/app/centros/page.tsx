@@ -6,23 +6,23 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
-  CardContent,
+  CardAction,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { obtenerCentrosConEspacios } from "@/lib/data/centros";
+{/*import { obtenerCentrosConEspacios } from "@/lib/data/centros";*/}
 import {
   obtenerEspaciosConHorariosCierres,
-  obtenerEspaciosEnCentro,
   buscarCentros,
 } from "@/lib/data/espacios";
 import { FieldLabel } from "@/components/ui/field";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Centros y Espacios",
-  description: "Búsqueda de centros y espacios disponibles.",
+  title: "Centros",
+  description: "Búsqueda de centros",
 };
 
 export function toHoursAndMinutes(totalMinutes = 0) {
@@ -36,7 +36,7 @@ type Props = {
 };
 
 const resultados: Record<string, string> = {
-  creado: "Centro correctaente creado",
+  creado: "Centro correctamente creado",
 };
 
 export default async function CentrosPage({ searchParams }: Props) {
@@ -50,7 +50,7 @@ export default async function CentrosPage({ searchParams }: Props) {
   await connection();
 
   //const espacios = await obtenerEspaciosEnCentro();
-  const espacios = await obtenerEspaciosConHorariosCierres();
+  //const espacios = await obtenerEspaciosConHorariosCierres();
 
   const entrada = (await searchParams).q;
   if (
@@ -61,7 +61,7 @@ export default async function CentrosPage({ searchParams }: Props) {
       <main>
         <h1>Centros</h1>
         <p role="alert">Usa un único texto de hasta 80 caracteres.</p>
-        <a href="/centros">Quitar filtro</a>
+        <Link href="/centros">Quitar filtro</Link>
       </main>
     );
   }
@@ -73,7 +73,7 @@ export default async function CentrosPage({ searchParams }: Props) {
       <header className="space-y-2 flex flex-col flex-row items-center justify-between">
         <div className="max-w-2xl space-y-3">
           <h1 className="text-3xl font-semibold tracking-tight">
-            Centros y Espacios
+            Centros 
           </h1>
           <p className="text-muted-foregound">
             Este es el registro de los centros que trabajan con nosotros.
@@ -81,9 +81,7 @@ export default async function CentrosPage({ searchParams }: Props) {
         </div>
         <Button
           asChild
-          variant="outline"
-          className="text-lime-600 hover:text-lime-600 border-lime-600"
-        >
+          variant="default">
           <Link href="/centros/nuevo">Nuevo centro</Link>
         </Button>
       </header>
@@ -98,14 +96,14 @@ export default async function CentrosPage({ searchParams }: Props) {
           maxLength={80}
           defaultValue={q}
         />
-        <Button className="m-2" variant="outline" type="submit">
+        <Button className="m-2" variant="default" type="submit">
           Buscar
         </Button>
         <Button
           variant="outline"
-          className="text-rose-600 hover:text-rose-600 border-rose-600"
+          className="text-red-600 hover:text-red-600 border-rose-600 bg-white"
         >
-          <a href="/centros">Quitar filtro</a>
+          <Link href="/centros">Quitar filtro</Link>
         </Button>
       </form>
       <p className="empty:hidden rounded-lg border border-lime-600 bg-lime-50 p-4 text-sm text-lime-600">
@@ -128,12 +126,38 @@ export default async function CentrosPage({ searchParams }: Props) {
       ) : (
         <section
           aria-label="Centros registrados"
-          className="grid gap-8 md:grid-cols-1"
+          className="grid gap-8 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
         >
           {centros.map((centro) => (
-            <section key={centro.id}>
-              <h2 className="font-bold">{centro.nombre}</h2>
-              {centro.espacios.length === 0 ? (
+            <Card key={centro.id} className="flex flex-col h-full"> {/* temporal */}
+              <img 
+                src="https://avatar.vercel.sh/shadcn1"
+                alt="Event cover"
+                className="relative z-20 aspect-video w-full object-cover brightness-60 grayscale dark:brightness-40"
+              />
+              <CardHeader>
+                <CardAction>
+                  <Badge variant="outline" className={centro.activo 
+                  ? "bg-emerald-700 text-white"
+                  : "bg-white border-red-600 text-red-600"}>{centro.activo ? "activo" : "inactivo"}</Badge>
+                </CardAction>
+                <CardTitle>{centro.nombre}</CardTitle>
+                <CardDescription>
+                  Descripción base para el {centro.nombre}.
+                </CardDescription>
+              </CardHeader>
+              <CardFooter className="mt-auto">
+                <Button
+                  asChild
+                  variant="default"
+                  className="w-full"
+                >
+                  <Link href={`/centros/${centro.id}`}>Ver centro</Link>
+                </Button>
+              </CardFooter>
+
+              
+              {/*{centro.espacios.length === 0 ? (
                 <h2>Este centro no tiene espacios</h2>
               ) : (
                 <section className="grid gap-5 mt-6">
@@ -220,8 +244,8 @@ export default async function CentrosPage({ searchParams }: Props) {
                       </Card>
                     ))}
                 </section>
-              )}
-            </section>
+              )}*/}
+            </Card>
           ))}
         </section>
       )}
