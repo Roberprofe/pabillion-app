@@ -48,3 +48,13 @@ const formatoDiaCorto = new Intl.DateTimeFormat("es-ES", {
 export function formatearDiaCorto(fecha: Date) {
   return formatoDiaCorto.format(fecha);
 }
+
+// «17:00 – 18:00», o con el día de fin si la reserva acaba otro día:
+// «23:00 – mar, 3/11/2026, 01:00».
+export function formatearFranja(inicio: Date, fin: Date) {
+  const horaFin = formatearHora(fin);
+  const mismoDia = formatearDiaCorto(inicio) === formatearDiaCorto(fin);
+
+  return `${formatearHora(inicio)} – ${mismoDia ? horaFin : `${formatearDiaCorto(fin)}, ${horaFin}`}`;
+}
+

@@ -5,7 +5,7 @@ import { EstadoReserva } from "@/generated/prisma/client";
 import { obtenerReservas, type ReservaListada } from "@/lib/data/reservas";
 import { getPrisma } from "@/lib/prisma";
 import { Button } from "@/components/ui/button";
-import { ESTADOS_VISIBLES, formatearDiaCorto, formatearHora } from "@/app/reservas/formato";
+import { ESTADOS_VISIBLES, formatearDiaCorto, formatearFranja } from "@/app/reservas/formato";
 
 // Fechas siempre en hora de Madrid, sin depender de la zona del servidor.
 const formatoFecha = new Intl.DateTimeFormat("es-ES", {
@@ -358,7 +358,7 @@ export default async function ReservasPage({ searchParams }: ReservasPageProps) 
                           <td className="px-4 py-3">{reserva.espacio.centro.nombre}</td>
                           <td className="px-4 py-3">{reserva.espacio.nombre}</td>
                           <td className="px-4 py-3">{formatearDiaCorto(reserva.inicio)}</td>
-                          <td className="px-4 py-3 whitespace-nowrap">{formatearHora(reserva.inicio)} – {formatearHora(reserva.fin)}</td>
+                          <td className="px-4 py-3 whitespace-nowrap">{formatearFranja(reserva.inicio, reserva.fin)}</td>
                           <td className="px-4 py-3">
                             <span
                               className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${estado.clases}`}

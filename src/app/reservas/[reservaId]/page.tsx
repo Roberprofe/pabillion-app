@@ -90,8 +90,9 @@ export default async function DetalleSolicitudPage({ params }: DetallePageProps)
           <IconClock aria-hidden="true" />
           <AlertTitle>Esta solicitud todavía no ocupa el espacio</AlertTitle>
           <AlertDescription className="text-amber-800">
-            Está pendiente de revisión por Recepción. Mientras no se confirme, la franja de{" "}
-            {reserva.espacio.nombre} sigue libre y otras solicitudes pueden pedirla.
+            Está pendiente de revisión por Recepción y no bloquea la franja mientras no se
+            confirme. Esto no significa que la franja esté libre: puede haber otra reserva
+            confirmada, un cierre o una sesión en ese horario.
           </AlertDescription>
         </Alert>
       )}
