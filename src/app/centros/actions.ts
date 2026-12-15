@@ -41,31 +41,32 @@ export async function crearCentro(formulario: FormData): Promise<void> {
   redirect("/centros?resultado=creado");
 }
 
-export async function crearEspacio(formulario: FormData): Promise<void> {
-  const nombreRecibido = formulario.getAll("nombre");
-  if (nombreRecibido.length !== 1 || typeof nombreRecibido[0] !== "string") {
-    redirect("/centros/[centroId]/espacios/nuevo?error=datos");
+export async function crearEspacio(centroId: string, formulario: FormData): Promise<void> {
+  const nombreRecibido = formulario.getAll("nombreEspacio");
+  if (nombreRecibido.length !== 1 || typeof nombreRecibido[0] !== "string" || typeof centroId !== "string") {
+    redirect(`/centros/${centroId}/espacios/nuevo?error=datos`);
   }
 
   const nombreEspacio = nombreRecibido[0].trim();
   if (nombreEspacio.length == 0 || nombreEspacio.length > 80) {
-    redirect("/centros/[centroId]/espacios/nuevo?error=datos");
+    redirect(`/centros/${centroId}/espacios/nuevo?error=datos`);
   }
 
   let fallo: "duplicado" | "guardado" | null = null;
   try {
     // Hay que encontrar una manera de que esta función reciba el nombre del centro a partir del slug
-    await insertarEspacio(nombreEspacio);
+    await insertarEspacio(centroId, nombreEspacio);
   } catch (error) {
+    console.error("ERROR AL CREAR ESPACIO:", error);
     fallo =
       conflictoUnicidad(error) || error instanceof EspacioDuplicadoError
         ? "duplicado"
         : "guardado";
   }
   if (fallo) {
-    redirect(`/centros/[centroId]/espacios/nuevo?error=${fallo}`);
+    redirect(`/centros/${centroId}/espacios/nuevo?error=${fallo}`);
   }
 
-  revalidatePath("/centros/[centroId]/espacios");
-  redirect("/centros/[centroId]/espacios?resultado=creado");
+  revalidatePath(`/centros/${centroId}/espacios`);
+  redirect(`/centros/${centroId}?resultado=creado`);
 }

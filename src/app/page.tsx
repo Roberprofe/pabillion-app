@@ -28,7 +28,7 @@ export default function Home() {
             </CardHeader>
             <CardContent className="space-y-5">
               <p className="text-sm text-muted-foreground">{module.description}</p>
-              <Link href={module.href} className={buttonVariants({ variant: "outline" })}>Abrir módulo</Link>
+              <Link href={module.href} className={buttonVariants({ variant: "default" })}>Abrir módulo</Link>
             </CardContent>
           </Card>
         ))}

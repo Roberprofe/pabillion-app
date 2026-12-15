@@ -1,7 +1,6 @@
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import Link from "next/link";
 import { crearCentro } from "../actions";
 
 export default function FormularioCreacion() {
@@ -18,7 +17,7 @@ export default function FormularioCreacion() {
           required
         />
       </div>
-      <Button variant="outline">Crear centro</Button>
+      <Button variant="default">Crear centro</Button>
     </form>
   );
 }

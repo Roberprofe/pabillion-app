@@ -15,12 +15,11 @@ export function conflictoUnicidad(error: unknown): boolean {
 }
 
 export async function insertarEspacio(
-  nombreCentro: string,
+  centroId: string,
   nombreEspacio: string,
 ) {
   const centro = await getPrisma().centro.findUnique({
-    where: { nombre: nombreCentro },
-    select: { id: true },
+    where: { id: centroId },
   });
 
   if (centro === null) {
