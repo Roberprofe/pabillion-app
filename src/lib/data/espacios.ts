@@ -44,6 +44,7 @@ export async function buscarCentros(q:string){
       select: {
         id: true,
         nombre: true,
+        activo: true,
         espacios: {
           orderBy: { nombre: "asc" },
           select: { id: true, nombre: true, activo: true },

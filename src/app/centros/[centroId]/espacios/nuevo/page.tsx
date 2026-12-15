@@ -51,12 +51,12 @@ export default async function NuevoEspacioPage({
 
         <CardContent className="space-y-6 pt-2">
           <FormularioCreacionEspacio centroId={centro.id} centroNombre={centro.nombre} />
-          <div className="flex flex-row items-center gap-3">
+          <section className="flex flex-row items-center gap-3">
             <Button variant="default">Crear espacio</Button>
             <Button variant="outline" className="border-red-600 text-red-600">
                 <Link href={`/centros/${centroId}`}>Cerrar</Link>
             </Button>
-          </div>
+          </section>
         </CardContent>
       </Card>
     </main>

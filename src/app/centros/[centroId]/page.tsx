@@ -64,12 +64,12 @@ export default async function CentroPage({
         <section className="grid gap-5 mt-6">
           <h2>Espacios disponibles</h2>
             <Table>
-              <TableRow>
-                <TableHeader>
+              <TableHeader>
+                <TableRow>
                   <TableHead>Espacio</TableHead>
                   <TableHead>Estado</TableHead>
-                </TableHeader>
-              </TableRow>
+                </TableRow>
+              </TableHeader>
               <TableBody>
                 {centro.espacios.map((espacio) => (
                 <TableRow key={espacio.id}>
