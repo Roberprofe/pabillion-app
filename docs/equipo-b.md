@@ -337,3 +337,59 @@ Datos: seed del proyecto. El caso «sin opciones» se probó en una base local v
 ### Aportaciones
 
 _(Completar antes de la PR, para B-04, B-05 y B-06: nombre — qué hizo o comprobó cada integrante.)_
+
+## Detalle de una solicitud (B-07)
+
+### Finalidad y recorrido
+
+Recepción abre una solicitud desde la bandeja y comprueba quién la pidió, dónde, para cuándo y en qué estado está. En `/reservas`, cada fila tiene **Ver solicitud**, que abre `/reservas/[reservaId]` con el ID de esa fila. La ficha tiene **Volver a reservas** para regresar a la bandeja. Es una vista de consulta: no confirma, rechaza ni modifica ninguna reserva.
+
+Diseño en Figma (bandeja, bandeja filtrada, detalle pendiente, detalle confirmada y no encontrada): enlazado en la issue #43.
+
+### Qué muestra la ficha
+
+- Título «Detalle de solicitud» con el estado al lado: Pendiente, Confirmada, Rechazada o Cancelada. El estado se entiende por su texto; el color solo lo refuerza.
+- Solicitante, Centro, Espacio, Fecha, Inicio y Fin, con nombres en lugar de IDs. Las horas se muestran en `Europe/Madrid`. Si el fin cae otro día, se indica su fecha.
+- Si está **Pendiente**, un aviso: «Esta solicitud todavía no ocupa el espacio». No afirma que la franja esté libre, porque puede estar bloqueada por otra reserva confirmada, un cierre o una sesión. Las demás no lo muestran.
+- Si el ID no existe, la vista «Solicitud no encontrada» con respuesta 404.
+- Si falla la lectura de la base de datos, un mensaje de error, no la vista de no encontrado.
+
+### Archivos y responsabilidades
+
+| Archivo | Responsabilidad |
+|---|---|
+| `src/app/reservas/page.tsx` | Columnas Fecha y Franja (con el día de fin si la reserva cruza la medianoche), y enlace «Ver solicitud» por fila con el ID de la reserva |
+| `src/app/reservas/[reservaId]/page.tsx` | Ficha de la solicitud: lectura, estado, aviso de pendiente y error de lectura |
+| `src/app/reservas/[reservaId]/not-found.tsx` | Vista de solicitud no encontrada |
+| `src/app/reservas/formato.ts` | Textos y colores de los estados y formatos de fecha y hora en Europe/Madrid, compartidos por la bandeja y el detalle |
+| `src/lib/data/reservas.ts` | `obtenerReservaPorId`, con los mismos campos que el listado (`camposReserva`): sin email ni datos de autenticación |
+
+### Decisiones técnicas
+
+- **Enlace por ID:** «Ver solicitud» usa el `id` de cada fila, no su posición, así que abre la solicitud correcta también con un filtro aplicado. Cada enlace tiene un `aria-label` con el solicitante y la fecha, porque todos tienen el mismo texto visible.
+- **Lectura compartida:** el listado y el detalle usan el mismo `select` (`camposReserva`) para no duplicarlo ni traer campos de más.
+- **Enlaces internos con `Link`:** al añadir la ruta dinámica `/reservas/[reservaId]`, la regla `@next/next/no-html-link-for-pages` empezó a marcar los `<a href="/reservas">` existentes («Quitar filtro» y «Cancelar»). Se sustituyen por `Link`, y el `select` del filtro lleva `key` para que se reinicie al navegar sin recargar.
+- **Secciones de B-03 y columna Resolución de B-04:** el diseño de Figma se centra en el listado de solicitudes. Estas partes se mantienen sin cambios.
+
+### Límites
+
+- Solo consulta. No se implementan confirmación, rechazo, cálculo de disponibilidad ni «Mis reservas».
+- No hay autenticación ni permisos: abrir una ficha no comprueba quién la consulta.
+
+### Pruebas B-07
+
+Datos: seed del proyecto.
+
+| Caso | Datos usados | Esperado | Observado |
+|---|---|---|---|
+| Abrir desde la bandeja | `/reservas` → «Ver solicitud» de Ana Pruebas, Pista 1, 2/11 17:00 | Ficha de esa solicitud | Ana Pruebas, Centro Lúa (ejemplo), Pista 1, lunes 2/11/2026, 17:00–18:00, Confirmada |
+| Abrir con filtro | `/reservas?estado=PENDIENTE` | Cada fila abre su propia solicitud | 4 filas; cada enlace lleva a su ID (`…-pendiente-sala`, `…-solapada`, `…-piscina`, `…-gestor`) y abre la ficha correcta |
+| Pendiente del seed | `/reservas/seed-reserva-pendiente-gestor` | «Pendiente» y aviso de que no ocupa el espacio, sin afirmar que la franja esté libre | «Pendiente» y «Esta solicitud todavía no ocupa el espacio»; el aviso indica que puede haber otra reserva, cierre o sesión. Coordinación Pruebas, viernes 6/11/2026, 17:00–18:00 |
+| Confirmada del seed | `/reservas/seed-reserva-confirmada-ana` | «Confirmada», sin aviso | «Confirmada»; no aparece el aviso |
+| Volver a la bandeja | «Volver a reservas» en la ficha | Vuelve a `/reservas` | Vuelve a `/reservas` con las 12 reservas |
+| ID inexistente | `/reservas/no-existe` | Vista de no encontrado | «Solicitud no encontrada», respuesta HTTP 404 |
+| Filtro tras navegar | `?estado=CANCELADA` → «Quitar filtro» | Select en «Todos los estados» y todas las reservas | Sin recargar la página: select en Todos, 12 filas |
+| Cruza medianoche | Solicitud nueva de 23:00 a 01:00 del día siguiente | La bandeja muestra el día de fin; la ficha, la fecha de fin | (rellena con lo que veas) |
+| No modifica datos | Recuento por estado antes y después de abrir varias fichas | Sin cambios | 4 pendientes, 4 confirmadas, 2 rechazadas y 2 canceladas, antes y después |
+| Fallo de lectura | PostgreSQL detenido, abrir una ficha | Mensaje de error, no «no encontrado» | «No se ha podido cargar la solicitud. Comprueba la conexión con la base de datos.» |
+| Comprobaciones | `pnpm run typecheck` y `pnpm run lint` | Sin errores nuevos | Typecheck sin errores; lint solo con los errores previos de `carousel.tsx` y `use-mobile.ts` (PR #45) |
