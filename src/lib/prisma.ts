@@ -12,7 +12,9 @@ export function getPrisma(): PrismaClient {
 
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) {
-    throw new Error("Falta DATABASE_URL. Copia .env.example a .env y configura PostgreSQL.");
+    throw new Error(
+      "Falta DATABASE_URL. Copia .env.example a .env y configura PostgreSQL.",
+    );
   }
 
   const adapter = new PrismaPg({

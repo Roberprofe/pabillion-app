@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -46,6 +47,10 @@ model Usuario {
 
   reservasSolicitadas Reserva[] @relation("SolicitanteReserva")
   reservasResueltas   Reserva[] @relation("ResponsableReserva")
+  emailVerificado     Boolean   @default(false)
+  imagen              String?
+  sessions            Session[]
+  accounts            Account[]
 }
 
 model Centro {
@@ -117,8 +122,8 @@ model Reserva {
   creadoEn         DateTime      @default(now())
   actualizadoEn    DateTime      @default(now()) @updatedAt
 
-  espacio     Espacio @relation(fields: [espacioId], references: [id], onDelete: Restrict)
-  solicitante Usuario @relation("SolicitanteReserva", fields: [solicitanteId], references: [id], onDelete: Restrict)
+  espacio     Espacio  @relation(fields: [espacioId], references: [id], onDelete: Restrict)
+  solicitante Usuario  @relation("SolicitanteReserva", fields: [solicitanteId], references: [id], onDelete: Restrict)
   resueltaPor Usuario? @relation("ResponsableReserva", fields: [resueltaPorId], references: [id], onDelete: Restrict)
 
   @@index([espacioId, estado, inicio, fin])
@@ -152,4 +157,52 @@ model Sesion {
 
   @@index([espacioId, estado, inicio, fin])
   @@index([actividadId, inicio])
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  usuario   Usuario  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  usuario               Usuario   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
 }
